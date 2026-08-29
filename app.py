@@ -1,65 +1,46 @@
-import tkinter as tk
-from tkinter import messagebox
+import streamlit as st
 import joblib
 
 model = joblib.load("model.pkl")
 
-def predict_price():
-    try:
-        area = float(area_entry.get())
-        bedrooms = int(bedrooms_entry.get())
-        bathrooms = int(bathrooms_entry.get())
-        age = int(age_entry.get())
-
-        prediction = model.predict([[area, bathrooms, bedrooms, age]])[0]
-
-        result_label.config(
-            text=f"Estimated Price\n₹{prediction:,.2f}"
-        )
-
-    except ValueError:
-        messagebox.showerror("Error", "Please enter valid numbers.")
-
-window = tk.Tk()
-window.title("House Price Predictor")
-window.geometry("500x600")
-
-title = tk.Label(
-    window,
-    text="🏠 HOUSE PRICE PREDICTOR",
-    font=("Arial", 22, "bold")
+st.set_page_config(
+    page_title="House Price Predictor",
+    page_icon="🏠"
 )
-title.pack(pady=30)
 
-tk.Label(window, text="Area (sq ft)", font=("Arial", 12)).pack()
-area_entry = tk.Entry(window, font=("Arial", 14))
-area_entry.pack(pady=5)
+st.title("🏠 House Price Predictor")
+st.write("Enter the details of your house to estimate its price.")
 
-tk.Label(window, text="Bedrooms", font=("Arial", 12)).pack(pady=(15, 0))
-bedrooms_entry = tk.Entry(window, font=("Arial", 14))
-bedrooms_entry.pack(pady=5)
-
-tk.Label(window, text="Bathrooms", font=("Arial", 12)).pack(pady=(15, 0))
-bathrooms_entry = tk.Entry(window, font=("Arial", 14))
-bathrooms_entry.pack(pady=5)
-
-tk.Label(window, text="House Age", font=("Arial", 12)).pack(pady=(15, 0))
-age_entry = tk.Entry(window, font=("Arial", 14))
-age_entry.pack(pady=5)
-
-button = tk.Button(
-    window,
-    text="🔮 PREDICT PRICE",
-    font=("Arial", 14, "bold"),
-    command=predict_price
+area = st.number_input(
+    "Area (sq ft)",
+    min_value=100.0,
+    step=100.0
 )
-button.pack(pady=30)
 
-result_label = tk.Label(
-    window,
-    text="Estimated Price\n₹0.00",
-    font=("Arial", 18, "bold")
+bedrooms = st.number_input(
+    "Number of Bedrooms",
+    min_value=1,
+    step=1
 )
-result_label.pack()
 
-window.mainloop()
+bathrooms = st.number_input(
+    "Number of Bathrooms",
+    min_value=1,
+    step=1
+)
+
+age = st.number_input(
+    "House Age (years)",
+    min_value=0,
+    step=1
+)
+
+if st.button("🔮 Predict Price"):
+
+    prediction = model.predict([
+        [area, bathrooms, bedrooms, age]
+    ])[0]
+
+    st.success(
+        f"Estimated House Price: ₹{prediction:,.2f}"
+    )
